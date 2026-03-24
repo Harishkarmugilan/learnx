@@ -15,12 +15,12 @@ with open("chunks.pkl", "rb") as f:
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 # -------------------------
-# CHAT MEMORY
+# MEMORY
 # -------------------------
 chat_history = []
 
 # -------------------------
-# OLLAMA (PHI)
+# LLM (OLLAMA PHI)
 # -------------------------
 def ask_llm(prompt):
     response = requests.post(
@@ -37,7 +37,7 @@ def ask_llm(prompt):
     return response.json()["response"]
 
 # -------------------------
-# RETRIEVE CHUNKS
+# RETRIEVE
 # -------------------------
 def retrieve(query, k=5):
     query_vector = model.encode([query])
@@ -45,30 +45,22 @@ def retrieve(query, k=5):
     return [chunks[i] for i in indices[0]]
 
 # -------------------------
-# QUERY REWRITE (ONLY FOR LONG QUESTIONS)
+# QUERY REWRITE
 # -------------------------
 def rewrite_query(query):
     prompt = f"Convert this into a clear question:\n{query}"
     return ask_llm(prompt)
 
 # -------------------------
-# BUILD PROMPT (SMART)
+# PROMPT BUILDER
 # -------------------------
 def build_prompt(query, context, history):
-    history_text = ""
 
-    for h in history[-2:]:
-        history_text += f"User: {h.get('user','')}\n"
-        if "ai" in h:
-            history_text += f"AI: {h.get('ai','')}\n"
-
-    # -------------------------
-    # POINT-WISE FOLLOW-UP
-    # -------------------------
+    # POINT-WISE FIX
     if "point" in query.lower() and len(history) > 1:
         last_answer = history[-2].get("ai", "")
         return f"""
-Convert the following answer into clear bullet points:
+Convert this answer into bullet points:
 
 Answer:
 {last_answer}
@@ -78,25 +70,24 @@ Rules:
 - Do NOT add new information
 """
 
-    # -------------------------
-    # SUMMARY MODE
-    # -------------------------
+    # SUMMARY FIX
     if "summary" in query.lower():
         return f"""
-Give a clear and accurate summary of the story using the context.
+You are an AI tutor.
+
+Summarize the story ONLY using the context.
 
 Context:
 {context}
 
 Rules:
-- Include beginning, middle, and end
-- Keep it concise
-- Do NOT miss important events
+- Include beginning, middle, end
+- Mention Mike, Morris, thief
+- Do NOT invent anything
+- Keep it short (3-4 lines)
 """
 
-    # -------------------------
-    # FILL IN THE BLANK
-    # -------------------------
+    # FILL BLANK
     if "?" in query or "____" in query:
         return f"""
 Complete the sentence using the context.
@@ -110,16 +101,9 @@ Sentence:
 {query}
 """
 
-    # -------------------------
     # DEFAULT QA
-    # -------------------------
     return f"""
 You are a strict AI tutor.
-
-Use BOTH conversation history and context.
-
-Conversation:
-{history_text}
 
 Context:
 {context}
@@ -130,12 +114,11 @@ Question:
 Rules:
 - Answer ONLY from context
 - Do NOT guess
-- Keep answer short
 - If not found say: "I don't know based on the document."
 """
 
 # -------------------------
-# MAIN CHAT LOOP
+# MAIN LOOP
 # -------------------------
 def chat():
     print("🤖 Smart AI Tutor Ready! Type 'exit' to quit.\n")
@@ -147,37 +130,31 @@ def chat():
             print("Goodbye 👋")
             break
 
-        # Save user input
         chat_history.append({"user": query})
 
-        # -------------------------
-        # HANDLE FOLLOW-UP QUERIES
-        # -------------------------
+        # FOLLOW-UP FIX
         if len(query.split()) < 4 and len(chat_history) > 1:
             improved_query = chat_history[-2]["user"]
         else:
             improved_query = rewrite_query(query)
 
-        # -------------------------
-        # RETRIEVE CONTEXT
-        # -------------------------
+        # RETRIEVE
         docs = retrieve(improved_query, k=5)
-        context = "\n\n".join([d[:300] for d in docs])
 
-        # -------------------------
+        print("\n🔍 Retrieved chunks (debug):")
+        for d in docs:
+            print("-", d[:100], "\n")
+
+        context = "\n\n".join([d[:400] for d in docs])
+
         # BUILD PROMPT
-        # -------------------------
         prompt = build_prompt(query, context, chat_history)
 
-        # -------------------------
         # GET ANSWER
-        # -------------------------
         answer = ask_llm(prompt).strip()
 
-        # Save response
         chat_history[-1]["ai"] = answer
 
-        # Print output
         print("\n🎓 AI Tutor:\n", answer)
         print("\n" + "-"*50 + "\n")
 
