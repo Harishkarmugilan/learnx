@@ -1,0 +1,19 @@
+<div class="modal fade" id="aiTutorModal" tabindex="-1" aria-labelledby="aiTutorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-gradient" id="aiTutorModalLabel">AI Tutor</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="chat-history" class="mb-3" style="max-height: 350px; overflow-y: auto;"></div>
+        <form id="chat-form" autocomplete="off">
+          <div class="input-group">
+            <input type="text" class="form-control" id="chat-input" placeholder="Ask a question..." required>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -17,12 +17,17 @@
                             <td>{{ subject.description }}</td>
                             <td>
                                 {% for note in subject.notes.all %}
-                                    <a href="{{ note.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm mb-1">{{ note.file.name|slice:'6:' }}</a><br>
+                                    <div class="d-flex align-items-center mb-1">
+                                        <a href="{{ note.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm me-2">{{ note.file.name|slice:'6:' }}</a>
+                                        <button class="btn btn-info btn-sm ai-tutor-btn" data-note-id="{{ note.id }}" data-subject-id="{{ subject.id }}" data-bs-toggle="modal" data-bs-target="#aiTutorModal">AI Tutor</button>
+                                    </div>
                                 {% empty %}
                                     <span class="text-muted">No notes</span>
                                 {% endfor %}
                             </td>
-                            <td><button class="btn btn-info btn-sm" disabled>AI Tutor</button></td>
+                            <td>
+                                <a href="/tutor/{{ subject.id }}/" class="btn btn-success btn-sm">AI Tutor (All Notes)</a>
+                            </td>
                         </tr>
                     {% empty %}
                         <tr><td colspan="4" class="text-center text-muted">No subjects found for your department/year.</td></tr>
@@ -34,3 +39,57 @@
     </div>
 </div>
 {% endblock %}
+{% include 'mainapp/chat_modal.html' %}
+
+<script>
+let currentNoteId = null;
+let chatHistory = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Open modal and set note id
+    document.querySelectorAll('.ai-tutor-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            currentNoteId = this.getAttribute('data-note-id');
+            chatHistory = [];
+            document.getElementById('chat-history').innerHTML = '';
+        });
+    });
+
+    // Handle chat form submit
+    const chatForm = document.getElementById('chat-form');
+    if (chatForm) {
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const userMsg = input.value.trim();
+            if (!userMsg || !currentNoteId) return;
+            input.value = '';
+            appendMessage('user', userMsg);
+            chatHistory.push({user: userMsg});
+            appendMessage('ai', '<span class="text-muted">Thinking...</span>');
+            const resp = await fetch(`/api/chat/${currentNoteId}/`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({query: userMsg, history: chatHistory})
+            });
+            const data = await resp.json();
+            document.querySelector('#chat-history .ai-msg:last-child').remove();
+            if (data.answer) {
+                appendMessage('ai', data.answer);
+                chatHistory[chatHistory.length-1]["ai"] = data.answer;
+            } else {
+                appendMessage('ai', '<span class="text-danger">Error: ' + (data.error || 'No answer') + '</span>');
+            }
+        });
+    }
+});
+
+function appendMessage(role, text) {
+    const chatDiv = document.getElementById('chat-history');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = (role === 'user' ? 'user-msg' : 'ai-msg') + ' mb-2';
+    msgDiv.innerHTML = `<strong>${role === 'user' ? 'You' : 'AI'}:</strong> <span>${text}</span>`;
+    chatDiv.appendChild(msgDiv);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+</script>
