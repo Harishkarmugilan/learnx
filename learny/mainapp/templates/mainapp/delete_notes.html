@@ -1,14 +1,18 @@
 {% extends 'mainapp/base.html' %}
 {% block title %}Delete Notes{% endblock %}
+{% block page_heading %}Delete Notes{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6">
-        <h2>Delete Notes</h2>
-        <p>Are you sure you want to delete this note file?</p>
-        <form method="post">
+<div class="mx-auto max-w-lg">
+    <div class="modern-card border-red-200 p-8">
+        <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+            <i class="fa-solid fa-trash"></i>
+        </div>
+        <h2 class="font-display mt-4 text-2xl font-bold text-slate-900">Delete Note</h2>
+        <p class="mt-2 text-sm text-slate-600">Are you sure you want to remove this note file? This cannot be undone.</p>
+        <form method="post" class="mt-6 flex flex-wrap gap-3">
             {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Delete</button>
-            <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn-danger-modern"><i class="fa-solid fa-trash"></i>Delete</button>
+            <a href="{% url 'teacher_dashboard' %}" class="btn-ghost-modern">Cancel</a>
         </form>
     </div>
 </div>
