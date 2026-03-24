@@ -1,0 +1,16 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-70 animate-fadein">
+    <div class="col-lg-8 col-xl-7">
+        <div class="glassmorph-sidebar p-5 text-center shadow-lg">
+            <h1 class="display-4 fw-bold text-gradient mb-3" style="font-family: 'Montserrat', Arial, sans-serif;">Welcome to Learnify</h1>
+            <p class="lead mb-4">A next-gen platform for teachers and students to share and access notes in style.</p>
+            {% if not user.is_authenticated %}
+                <a class="btn btn-primary btn-lg me-2 px-4" href="{% url 'login' %}" role="button">Login</a>
+                <a class="btn btn-success btn-lg px-4" href="{% url 'register' %}" role="button">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4 animate-fadein">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="fw-bold text-gradient">Available Subjects</h2>
+        </div>
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Name</th><th>Description</th><th>Notes</th><th>AI Tutor</th></tr></thead>
+                    <tbody>
+                    {% for subject in subjects %}
+                        <tr>
+                            <td class="fw-semibold">{{ subject.name }}</td>
+                            <td>{{ subject.description }}</td>
+                            <td>
+                                {% for note in subject.notes.all %}
+                                    <a href="{{ note.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm mb-1">{{ note.file.name|slice:'6:' }}</a><br>
+                                {% empty %}
+                                    <span class="text-muted">No notes</span>
+                                {% endfor %}
+                            </td>
+                            <td><button class="btn btn-info btn-sm" disabled>AI Tutor</button></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">No subjects found for your department/year.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
